@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "https://mybatis.org/dtd/mybatis-3-config.dtd">
+
+<configuration>
+
+	<settings> 
+		<setting  name="mapUnderscoreToCamelCase" value="true"/>
+	</settings>
+	
+	<typeAliases>
+		<typeAlias type="com.exam.gagi.model.Member" alias="Member"/>
+		<typeAlias type="com.exam.gagi.model.Address" alias="Address"/>
+		<typeAlias type="com.exam.gagi.model.Items" alias="Items"/>
+		<typeAlias type="com.exam.gagi.model.Category" alias="Categories"/>
+		<typeAlias type="com.exam.gagi.model.Review" alias="Review"/>	
+		<typeAlias type="com.exam.gagi.model.Inquiry" alias="Inquiry"/>		
+		<typeAlias type="com.exam.gagi.model.Notice" alias="Notice"/>	
+		<typeAlias type="com.exam.gagi.model.Orders" alias="Orders"/>	
+		<typeAlias type="com.exam.gagi.model.Report" alias="Report"/>	
+		<typeAlias type="com.exam.gagi.model.Order" alias="Order"/>	
+		<typeAlias type="com.exam.gagi.model.MyCart" alias="MyCart"/>	
+		<typeAlias type="com.exam.gagi.model.ItemImage" alias="ItemImage"/>
+		<typeAlias type="com.exam.gagi.model.OrderSaleViewDto" alias="OrderSaleViewDto"/>
+		<typeAlias type="com.exam.gagi.model.OrdersSaleDetailViewDto" alias="OrdersSaleDetailViewDto"/>
+		<typeAlias type="com.exam.gagi.model.Buy" alias="Buy"/>
+		<typeAlias type="com.exam.gagi.model.AdminProductDto" alias="AdminProductDto"/>
+		<typeAlias type="com.exam.gagi.model.AdminUserDto" alias="AdminUserDto"/>
+		<typeAlias type="com.exam.gagi.model.AdminOrderDto" alias="AdminOrderDto"/>
+
+		
+		<typeAlias type="com.exam.gagi.pager.MyPagePager" alias="MyPagePager"/>
+	</typeAliases>
+	
+	<mappers>
+		<mapper resource="mapper/member.xml"/>
+		<mapper resource="mapper/review.xml"/>
+		<mapper resource="mapper/inquiry.xml"/>
+		<mapper resource="mapper/notice.xml"/>
+		<mapper resource="mapper/product.xml"/>
+		<mapper resource="mapper/orders.xml"/>
+		<mapper resource="mapper/delevery.xml"/>
+		<mapper resource="mapper/myUpdate.xml"/>
+		<mapper resource="mapper/item.xml"/>
+		<mapper resource="mapper/report.xml"/>
+		<mapper resource="mapper/order.xml"/>
+		<mapper resource="mapper/mycart.xml"/>
+		<mapper resource="mapper/buy.xml"/>
+		<mapper resource="mapper/admin.xml"/>
+
+	
+	</mappers>
+		
+</configuration>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="orders">
+
+	<!-- 구매내역 전체수 -->
+	<select id="orderTotal" resultType="Integer">
+  		SELECT COUNT(*)
+  		FROM ORDERS
+  		WHERE USER_ID = #{userId}
+    	<if test="orderStatus != null and orderStatus != ''">
+			AND ORDER_STATUS = #{orderStatus}
+		</if>
+  	</select>
+  	
+  	<!-- 판매내역 전체수 -->
+  	<select id="saleTotal" resultType="Integer">
+    	SELECT COUNT(*)
+    	FROM ORDERS o
+    	JOIN ITEMS i ON o.ITEM_ID = i.ID
+    	WHERE i.USER_ID = #{userId}
+    	<if test="orderStatus != null and orderStatus != ''">
+			AND o.ORDER_STATUS = #{orderStatus}
+		</if>
+	</select>
+  	
+  	<!-- 구매내역 + 페이징 (RecentOrderDto 사용) -->
+  	<select id="orderList" resultType="com.exam.gagi.model.RecentOrderDto">
+    	SELECT * FROM (
+        	SELECT
+        		o.ID as id,
+            	o.ITEM_ID AS itemId,
+            	o.CREATED_AT,
+            	i.TITLE,
+            	o.AMOUNT,
+            	o.TOTAL_PRICE,
+            	o.ORDER_STATUS,
+            	img.filename AS filename,
+            	ROW_NUMBER() OVER(ORDER BY o.CREATED_AT DESC) AS rnum
+        	FROM ORDERS o
+        	LEFT JOIN ITEMS i ON o.ITEM_ID = i.ID
+        	LEFT JOIN ITEM_IMAGES img 
+               	ON o.ITEM_ID = img.ITEM_ID 
+              	AND img.SORT_ORDER = 1
+        	WHERE o.USER_ID = #{userId}
+        	<if test="orderStatus != null and orderStatus != ''">
+            	AND o.ORDER_STATUS = #{orderStatus}
+        	</if>
+    	)
+    	WHERE rnum BETWEEN ((#{page}-1) * #{perPage}) + 1 AND (#{page} * #{perPage})
+	</select>
+  	
+  	<!-- 판매내역 + 페이징 -->
+  	<select id="saleList" resultType="OrderSaleViewDto">
+   SELECT *
+    FROM (
+        SELECT
+            o.ID AS id,
+            o.CREATED_AT AS createdAt,
+            i.TITLE AS title,
+            o.AMOUNT AS amount,
+            o.TOTAL_PRICE AS totalPrice,
+            o.ORDER_STATUS AS orderStatus,
+            ROW_NUMBER() OVER(ORDER BY o.CREATED_AT DESC) AS rnum
+        FROM
+            ORDERS o
+        JOIN
+            ITEMS i ON o.ITEM_ID = i.ID
+        JOIN
+            USERS u ON o.USER_ID = u.ID
+        WHERE
+            i.USER_ID = #{userId}
+            <if test="orderStatus != null and orderStatus != ''">
+				AND o.ORDER_STATUS = #{orderStatus}
+			</if>
+    ) t
+    WHERE
+        t.rnum BETWEEN ((#{page}-1) * #{perPage}) + 1
+                   AND (#{page} * #{perPage})
+	</select>
+  	
+  	<!-- 주문 상세 내역 -->
+  	<select id="detail" resultType="OrdersSaleDetailViewDto">
+  		SELECT
+    o.ID AS id,
+    o.CREATED_AT AS createdAt,
+    o.TRANSACTION_TYPE AS transactionType,
+    o.PAYMENT_METHOD AS paymentMethod,
+    o.RECIPIENT_NAME AS recipientName,
+    o.RECIPIENT_PHONE AS recipientPhone,
+    o.DELIVERY_ZIPCODE AS deliveryZipcode,
+    o.DELIVERY_ADDRESS_MAIN AS deliveryAddressMain,
+    o.DELIVERY_ADDRESS_DETAIL AS deliveryAddressDetail,
+    o.DELIVERY_MEMO AS deliveryMemo,
+    o.TOTAL_PRICE AS totalPrice,
+    u.USERNAME AS username,
+    u.PHONE AS phone,
+    u.EMAIL AS email
+FROM
+    ORDERS o
+JOIN
+    USERS u ON o.USER_ID = u.ID
+WHERE
+    o.ID = #{id}
+  	</select>
+  	
+  	<!-- 주문 상태 업데이트 -->
+  	<update id="updateOrderStatus" parameterType="map">
+  		UPDATE ORDERS
+  		   SET ORDER_STATUS = #{orderStatus}
+  		 WHERE ID = #{id}
+  	</update>
+  	
+	<!-- 주문번호로 주문 조회 -->
+	<select id="item" resultType="Orders">
+		SELECT o.*
+		FROM ORDERS o 
+		WHERE id=#{id}
+	</select>
+	
+	<!-- 주문 저장 song -->
+<insert id="insertOrder" parameterType="com.exam.gagi.model.Orders">
+  INSERT INTO ORDERS (
+    ID, USER_ID, ITEM_ID, PRICE, AMOUNT, TOTAL_PRICE,
+    TRANSACTION_TYPE, PAYMENT_METHOD,
+    RECIPIENT_NAME, RECIPIENT_PHONE,
+    DELIVERY_ZIPCODE, DELIVERY_ADDRESS_MAIN, DELIVERY_ADDRESS_DETAIL,
+    DELIVERY_MEMO,
+    CREATED_AT, UPDATED_AT, ORDER_STATUS
+  ) VALUES (
+    ORDERS_SEQ.NEXTVAL,
+    #{userId, jdbcType=NUMERIC},
+    #{itemId, jdbcType=NUMERIC},
+    #{price, jdbcType=NUMERIC},
+    #{amount, jdbcType=NUMERIC},
+    #{totalPrice, jdbcType=NUMERIC},
+    #{transactionType, jdbcType=VARCHAR},
+    #{paymentMethod, jdbcType=VARCHAR},
+    #{recipientName, jdbcType=VARCHAR},
+    #{recipientPhone, jdbcType=VARCHAR},
+    #{deliveryZipcode, jdbcType=VARCHAR},
+    #{deliveryAddressMain, jdbcType=VARCHAR},
+    #{deliveryAddressDetail, jdbcType=VARCHAR},
+    #{deliveryMemo, jdbcType=VARCHAR},
+    SYSDATE,
+    SYSDATE,
+    #{orderStatus, jdbcType=VARCHAR}
+  )
+</insert>
+
+</mapper>

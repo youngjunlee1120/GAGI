@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+  <mapper namespace="notice">
+  
+  	<resultMap id="NoticeResultMap" type="com.exam.gagi.model.Notice">
+  		<id property="id" column="ID"/>
+        <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="visible" column="VISIBLE"/>
+        <result property="postedAt" column="POSTED_AT"/>
+        <result property="expiresAt" column="EXPIRES_AT"/>
+        <result property="adminId" column="ADMIN_ID"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+  	</resultMap>
+  	
+  	<!-- 목록 조회 + 검색 + 페이징 -->
+  	<select id="selectList" parameterType="map" resultMap="NoticeResultMap">
+  		SELECT *
+        FROM (
+            SELECT ROWNUM rnum, t.*
+            FROM (
+                SELECT *
+                FROM NOTICES
+                WHERE TITLE LIKE '%' || #{search} || '%'
+                   OR CONTENT LIKE '%' || #{search} || '%'
+                ORDER BY POSTED_AT DESC
+            ) t
+            WHERE ROWNUM &lt;= #{endRow}
+        )
+        WHERE rnum &gt;= #{startRow}
+  	</select>
+  	
+  	<!-- 총 게시글 수 조회 -->
+  	<select id="selectCount" parameterType="string" resultType="int">
+  		SELECT COUNT(*)
+        FROM NOTICES
+        WHERE TITLE LIKE '%' || #{search} || '%'
+           OR CONTENT LIKE '%' || #{search} || '%'
+  	</select>
+  	
+  	<!-- 단일 조회 -->
+  	<select id="selectPost"  parameterType="int" resultMap="NoticeResultMap">
+  		SELECT *
+        FROM NOTICES
+        WHERE ID = #{id}
+  	</select>
+  	
+  	<!-- 공통 CRUD -->
+  	<insert id="insert" parameterType="com.exam.gagi.model.Notice">
+	    INSERT INTO NOTICES (id, title, content, visible, posted_at, expires_at, admin_id, created_at)
+	    VALUES (notice_seq.NEXTVAL, #{title}, #{content}, #{visible}, #{postedAt, jdbcType=TIMESTAMP}, #{expiresAt, jdbcType=TIMESTAMP}, #{adminId}, SYSTIMESTAMP)
+	</insert>
+  	
+  	<!-- <insert id="insert" parameterType="com.exam.gagi.model.Notice">
+  		INSERT INTO NOTICES (title, content, visible, posted_at, expires_at, admin_id, created_at)
+        VALUES (#{title}, #{content}, #{visible}, #{postedAt}, #{expiresAt}, #{adminId}, SYSTIMESTAMP)	
+  	</insert> -->
+  	
+	<update id="update" parameterType="com.exam.gagi.model.Notice">
+		UPDATE NOTICES
+        SET title = #{title},
+            content = #{content},
+            visible = #{visible},
+            posted_at = #{posted_at},
+            expires_at = #{expires_at},
+            admin_id = #{adminId},
+            updated_at = NOW()
+        WHERE id = #{id}
+	</update>
+	
+	<delete id="delete" parameterType="int">
+		DELETE FROM NOTICES WHERE id = #{id}
+	</delete>
+	
+	<!-- 개별 기능 -->
+	<update id="incrementViewCount" parameterType="int">
+		UPDATE NOTICES
+		SET view_count = NVL(view_count, 0) + 1
+		WHERE id = #{id}
+	</update>
+	
+	<select id="selectNotice" parameterType="int" resultMap="NoticeResultMap">
+		SELECT * 
+		FROM NOTICES
+		WHERE id = #{id}
+	</select>
+  </mapper>
+  
